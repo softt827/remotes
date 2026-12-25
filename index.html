@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل بدائل الريموت والمعالجات والأكواد</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 0; }
+        header {
+            background: var(--primary); color: white; padding: 15px 20px;
+            text-align: center; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        header h1 { margin: 0 0 12px 0; font-size: 1.25rem; }
+        .search-container { max-width: 700px; margin: 0 auto; display: flex; gap: 8px; }
+        input[type="text"] {
+            flex: 1; padding: 12px 15px; border: none; border-radius: 8px; font-size: 1rem; outline: none;
+        }
+        select {
+            padding: 0 12px; border: none; border-radius: 8px; font-size: 0.95rem; background: #e2e8f0; font-weight: bold;
+        }
+        .status-bar {
+            text-align: center; padding: 8px; font-size: 0.85rem; color: #1e40af; background: #dbeafe; font-weight: bold;
+        }
+        .grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 16px; padding: 20px; max-width: 1200px; margin: 0 auto;
+        }
+        .card {
+            background: var(--card); border-radius: 12px; overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06); display: flex; flex-direction: column; border: 1px solid #e2e8f0;
+        }
+        .img-box {
+            width: 100%; height: 190px; background: #f8fafc; display: flex;
+            align-items: center; justify-content: center; border-bottom: 1px solid #e2e8f0; cursor: pointer;
+        }
+        .img-box img { max-height: 175px; max-width: 90%; object-fit: contain; }
+        .card-body { padding: 15px; flex: 1; }
+        .badge {
+            display: inline-block; background: #dbeafe; color: #1e40af;
+            padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-bottom: 8px;
+        }
+        .title { font-size: 1.15rem; font-weight: bold; margin: 0 0 10px 0; color: var(--primary); }
+        .info-row { margin-bottom: 6px; font-size: 0.92rem; line-height: 1.4; }
+        .code-box {
+            margin-top: 10px; background: #fef3c7; border: 1px dashed #d97706;
+            padding: 8px; border-radius: 6px; font-weight: bold; color: #92400e; text-align: center;
+        }
+        .modal {
+            display: none; position: fixed; z-index: 999; left: 0; top: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); align-items: center; justify-content: center;
+        }
+        .modal img { max-width: 90%; max-height: 90%; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🔍 دليل بدائل الريموت والمعالجات والأكواد</h1>
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="ابحث باسم الجهاز، المعالج، البديل، أو الكود...">
+        <select id="categoryFilter">
+            <option value="all">الكل</option>
+            <option value="رسيفر">رسيفر</option>
+            <option value="شاشة">شاشة</option>
+            <option value="تكييف">تكييف</option>
+        </select>
+    </div>
+</header>
+
+<div class="status-bar" id="statusBar">جاري تحميل قاعدة البيانات...</div>
+<div class="grid" id="resultsGrid"></div>
+
+<div class="modal" id="imgModal" onclick="this.style.display='none'">
+    <img id="modalImg" src="">
+</div>
+
+<script>
+    // رابط جدولك الصحيح بالكامل
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vShtDefcKkUPVYUp8yUEC04NdNm7VV1EzwE1OkWZY5WT_4l75E4GfDP2kJJzP3IBXasP-WZLKnEhawT/pub?gid=1066950428&single=true&output=csv";
+
+    // بياناتك المدمجة كنسخة احتياطية فورية في حال فتح الملف من الكمبيوتر أو انقطاع الإنترنت
+    const BACKUP_CSV = `الجهاز,القسم,المعالج,البدائل,الكود,الصورة
+سيناتور 999 / تايجر 111 / كيوماكس H1,رسيفر,Sunplus 1506T / 1506G / 1506TV,ريموت تايجر / ريموت صفوة / ريموت بلوتوث سيناتور,جوكر: 012 | LM: 045,
+ترومان 250 / ترومان 150 / استرا 9000,رسيفر,Ali 3510 / Ali 3329,ريموت ترومان القديم / ريموت استرا / ريموت باراكليبس,جوكر: 003 | LM: 018,
+كيوماكس 999 H2 / H3 / H4 / H5 / H6,رسيفر,GX6605S / Sunplus 1506,ريموت كيوماكس H / ريموت سالك / ريموت فانتوم,جوكر: 025 | LM: 061,
+رسيفر ميني GX6605S (سالك / هيروشيما / ستار لايف),رسيفر,GX6605S,ريموت سالك H1 / ريموت ستار لايف / ريموت LM الجوكر,جوكر: 014 | LM: 032,
+رسيفر ميني صن بلص (صن بلص داكي / فانيلا),رسيفر,Sunplus 1506 / 2507,ريموت صن بلص / ريموت تايجر / ريموت ماجيك,جوكر: 012 | LM: 045,
+هيروشيما V1 / V2 / V3 / V4 (القديم),رسيفر,Ali 3329C / GX3001,ريموت هيروشيما الأحمر / ريموت برفكس / ريموت فيجا,جوكر: 007 | LM: 011,
+برفكس 6500 / 7400 / 8400,رسيفر,Ali 3329 / Montage,ريموت برفكس / ريموت كامكس / ريموت دريك,جوكر: 009 | LM: 022,
+دريك 900 / 950 / 750,رسيفر,Ali 3329 / GX,ريموت دريك / ريموت ترومان / ريموت استرا,جوكر: 004 | LM: 019,
+بي ان سبورت (beIN Sports) رسيفر,رسيفر,Humax / Technicolor,ريموت بي ان البنفسجي / ريموت هيوماكس,جوكر: 089 | LM: 112,
+تورنيدو / شارب (LED / Smart),شاشة,Board CV338 / TP.MS,ريموت شارب الأصلي / ريموت تورنيدو / ريموت يونيون إير,RM-L1162: 088 | RM-L1370: 041,
+سامسونج (Samsung LED / Smart),شاشة,Samsung Mainboard,ريموت سامسونج العادي / ريموت سامسونج سمارت BN59,RM-L1162: 001 | RM-L1370: 001,
+إل جي (LG LED / Smart / Magic),شاشة,LG Mainboard,ريموت LG العادي / ريموت LG الماجيك,RM-L1162: 002 | RM-L1370: 002,
+توشيبا (Toshiba LED / Smart),شاشة,Toshiba / Vestel,ريموت توشيبا / ريموت تورنيدو / ريموت سوني,RM-L1162: 015 | RM-L1370: 019,
+يونيون إير / فريش / جاك / أتا (ATA),شاشة,TP.V56 / TP.MS3663 / CV56,ريموت جاك / ريموت أتا / ريموت يونيون إير,RM-L1162: 054 | RM-L1370: 077,
+هوهو (HOHO) / كونتكس / جروهي / سيمفوني,شاشة,Board T.VST59 / TP.V56,ريموت شاشات صيني متعدد / ريموت جاك,RM-L1162: 063 | RM-L1370: 092,
+تكييف كاريير / ميديا / ميراكو,تكييف,Carrier / Midea,ريموت كاريير R51 / ريموت ميديا متعدد,KT-N828: 020 / 040,
+تكييف شارب / تورنيدو,تكييف,Sharp Inverter / Standard,ريموت شارب الأصلي / ريموت متعدد KT-E08,KT-N828: 720 / 730,
+تكييف يونيون إير / أرتيفاي / ماكسيفاي,تكييف,Unionaire,ريموت يونيون إير الأصلي / ريموت KT-N828,KT-N828: 901 / 915`;
+
+    const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='200' height='200'><rect width='100%' height='100%' fill='%23f1f5f9'/><text x='50%' y='50%' font-family='Arial' font-size='16' fill='%2364748b' text-anchor='middle' dy='.3em'>بدون صورة</text></svg>";
+    let allRemotes = [];
+
+    function parseCSV(text) {
+        const rows = [];
+        let row = [], inQuotes = false, val = "";
+        for (let i = 0; i < text.length; i++) {
+            const c = text[i], next = text[i + 1];
+            if (c === '"' && inQuotes && next === '"') { val += '"'; i++; }
+            else if (c === '"') { inQuotes = !inQuotes; }
+            else if (c === ',' && !inQuotes) { row.push(val.trim()); val = ""; }
+            else if ((c === '\n' || (c === '\r' && next === '\n')) && !inQuotes) {
+                if (c === '\r') i++;
+                row.push(val.trim());
+                if (row.some(cell => cell !== "")) rows.push(row);
+                row = []; val = "";
+            } else { val += c; }
+        }
+        if (val !== "" || row.length > 0) {
+            row.push(val.trim());
+            if (row.some(cell => cell !== "")) rows.push(row);
+        }
+        if (rows.length < 2) return [];
+        const headers = rows[0];
+        return rows.slice(1).map(r => {
+            const obj = {};
+            headers.forEach((h, idx) => obj[h] = r[idx] || "");
+            return obj;
+        });
+    }
+
+    async function loadData() {
+        try {
+            // محاولة الجلب المباشر من Google Sheets
+            const response = await fetch(SHEET_CSV_URL);
+            if (!response.ok) throw new Error("Fetch blocked");
+            const text = await response.text();
+            allRemotes = parseCSV(text);
+            if (allRemotes.length === 0) throw new Error("Empty");
+            
+            document.getElementById("statusBar").innerText = "متصل بـ Google Sheets أونلاين ✓ | العدد: " + allRemotes.length;
+            renderCards(allRemotes);
+        } catch (err) {
+            // في حال فتح الملف من الكمبيوتر مباشرة (file:///)، يعمل فوراً بالبيانات المدمجة
+            allRemotes = parseCSV(BACKUP_CSV);
+            document.getElementById("statusBar").innerText = "يعمل بالبيانات المدمجة (ارفع الملف على الإنترنت للتحديث التلقائي من الجدول) | العدد: " + allRemotes.length;
+            renderCards(allRemotes);
+        }
+    }
+
+    function renderCards(data) {
+        const grid = document.getElementById("resultsGrid");
+        grid.innerHTML = "";
+        if (data.length === 0) {
+            grid.innerHTML = "<p style='grid-column:1/-1;text-align:center;padding:30px;'>لا توجد نتائج مطابقة.</p>";
+            return;
+        }
+        data.forEach(item => {
+            const rawImg = item["الصورة"] ? item["الصورة"].trim() : "";
+            const imgUrl = rawImg.startsWith("http") ? rawImg : DEFAULT_IMG;
+            const card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `
+                <div class="img-box" onclick="openModal('${imgUrl}')">
+                    <img src="${imgUrl}" onerror="this.src='${DEFAULT_IMG}'" loading="lazy">
+                </div>
+                <div class="card-body">
+                    <span class="badge">${item["القسم"] || "عام"}</span>
+                    <h3 class="title">${item["الجهاز"] || "بدون اسم"}</h3>
+                    <div class="info-row"><strong>المعالج / البوردة:</strong> ${item["المعالج"] || "-"}</div>
+                    <div class="info-row"><strong>البدائل:</strong> ${item["البدائل"] || "-"}</div>
+                    <div class="code-box">كود المتعدد: ${item["الكود"] || "غير مسجل"}</div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function filterData() {
+        const query = document.getElementById("searchInput").value.toLowerCase().trim();
+        const category = document.getElementById("categoryFilter").value;
+        const filtered = allRemotes.filter(item => {
+            const matchesCat = (category === "all") || (item["القسم"] && item["القسم"].includes(category));
+            const searchableText = `${item["الجهاز"] || ""} ${item["المعالج"] || ""} ${item["البدائل"] || ""} ${item["الكود"] || ""}`.toLowerCase();
+            return matchesCat && searchableText.includes(query);
+        });
+        renderCards(filtered);
+    }
+
+    function openModal(src) {
+        if (src === DEFAULT_IMG) return;
+        document.getElementById("modalImg").src = src;
+        document.getElementById("imgModal").style.display = "flex";
+    }
+
+    document.getElementById("searchInput").addEventListener("input", filterData);
+    document.getElementById("categoryFilter").addEventListener("change", filterData);
+    loadData();
+</script>
+</body>
+</html>
